@@ -25,7 +25,16 @@ python ornek_veri_uret.py        # ornek/stok.xlsx dosyasını üretir (uydurma 
 python main.py                   # örnek veriyle çalışır
 python main.py dosyam.xlsx       # kendi dosyanızla çalışır
 python -m unittest               # 11 test
+python ekran.py                  # sonucu tarayıcıda görsel ekranla açar
 ```
+
+Windows'ta `python` komutu tanınmıyorsa aynı komutları `py` ile yazın (`py ekran.py`).
+
+### Görsel ekran
+
+`ekran.py` aynı hesabı yapar, Excel raporunu üretir ve sonucu tarayıcıda açar. Üstte programın akışı adım adım çalışır: Excel okunur, iki tahmin yöntemi denenir, geri test kazananı seçer, sipariş hesaplanır. Altında ürün tablosu, seçilen ürünün satış grafiği ve hesabın adım adım dökümü, en altta tedarikçi başına sipariş taslağı yer alır.
+
+![Görsel ekran](ekran.png)
 
 Örnek çıktı:
 
@@ -57,6 +66,7 @@ SİPARİŞ TASLAĞI (tedarikçi başına)
 | `stok_tahmin/tahmin.py` | Hareketli ortalama, doğrusal regresyon, geri test ve yöntem seçimi |
 | `stok_tahmin/siparis.py` | Sipariş miktarı, koli yuvarlaması, durum, tedarikçiye göre gruplama |
 | `stok_tahmin/veri.py` | Excel okuma ve yazma (openpyxl) |
+| `ekran.py` + `ekran_sablon.html` | Görsel ekran: hesabı yapar, sonucu bir HTML sayfasına yazıp tarayıcıda açar |
 | `ornek_veri_uret.py` | Sabit tohumla (seed 42) tekrar edilebilir örnek veri üretir |
 | `tests/test_hesap.py` | Hesapların ve uçtan uca akışın testleri |
 
@@ -71,6 +81,7 @@ Proje baştan sona **Claude Code** (Anthropic) ile geliştirildi.
 - **Tasarım:** Programın dört parçaya bölünmesi (okuma, tahmin, sipariş, rapor) ve her parçanın tek bir işi yapması yapay zekâyla tartışılarak belirlendi.
 - **Kodlama:** Kod Claude Code'a yazdırıldı. Her fonksiyonun ne yaptığı yapay zekâya açıklatıldı. Hesaplar elle hesaplanabilecek örneklerle kontrol edildi. Örneğin stok 12, tahmin 9, alt sınır 10 ve koli 5 için sipariş 10 adet çıkmalı.
 - **Test ve hata ayıklama:** Testler de yapay zekâyla yazıldı. Kenar durumların her biri bir teste bağlandı: veri yok, tek hafta veri, satış hep düşünce tahminin eksiye inmemesi. İlk çalıştırmada Windows terminalinde Türkçe harfler bozuk çıktı; çıktı UTF-8'e ayarlanarak düzeltildi.
+- **Görsel ekran:** Terminal çıktısı sonucu gösteriyordu ama hesabın nasıl yapıldığını göstermiyordu. Claude Code'a "n8n gibi akışı gösteren, her ürünün hesabını adım adım açan bir ekran" diye tarif ettim. Python hesabı aynen kaldı; ekran yalnız sonucu tarayıcıda gösteriyor.
 - **Ders:** Yapay zekâ kodu hızlı yazıyor. Ama doğru olup olmadığını anlamak için formülü ve örnek hesabı kendim takip etmem gerekti. Regresyonu hazır kütüphane yerine formülüyle yazmayı bu yüzden seçtim.
 
 ## Sınırlar

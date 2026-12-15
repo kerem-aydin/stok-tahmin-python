@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stok Tahmini</title>
+<style>
+  :root {
+    --zemin: #f5f6f8; --kart: #ffffff; --cizgi: #e3e6eb; --cizgi2: #cfd4dc;
+    --yazi: #111827; --soluk: #6b7280; --vurgu: #2f5bea; --vurgu-acik: #e8eefe;
+    --yesil: #16a34a; --yesil-acik: #e7f6ec; --kirmizi: #d92d20; --kirmizi-acik: #fdecea;
+    --turuncu: #e8590c; --turuncu-acik: #fff0e6; --sari: #a16207; --sari-acik: #fdf4dc;
+    --mor: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--zemin); color: var(--yazi);
+         font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .ust { background: var(--kart); border-bottom: 1px solid var(--cizgi); }
+  .ust-ic { max-width: 1320px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; gap: 16px; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--yazi); display: grid; place-items: center; }
+  .baslik b { font-size: 16px; display: block; }
+  .baslik span { color: var(--soluk); font-size: 12.5px; }
+  .bosluk { flex: 1; }
+  .cip { font-size: 12.5px; color: var(--soluk); border: 1px solid var(--cizgi); border-radius: 999px; padding: 5px 11px; background: #fafbfc; }
+  .cip b { color: var(--yazi); font-weight: 600; }
+  .dugme { border: 0; background: var(--yazi); color: #fff; font: inherit; font-weight: 600; font-size: 13px;
+           padding: 9px 16px 9px 13px; border-radius: 9px; cursor: pointer; display: flex; align-items: center; gap: 7px; }
+  .dugme:hover { background: #2b3445; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 22px 28px 40px; }
+  .bolum-baslik { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--soluk); margin: 0 0 10px 2px; }
+  .kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; }
+
+  /* Akış (iş akışı tuvali) */
+  .tuval-kap { overflow-x: auto; margin-bottom: 22px; }
+  .tuval { position: relative; min-width: 1180px; height: 270px; border-radius: 14px; border: 1px solid var(--cizgi);
+           background-color: #fbfbfc; background-image: radial-gradient(#d5d9e0 1px, transparent 1px); background-size: 18px 18px; }
+  .tuval svg.baglar { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .bag { fill: none; stroke: var(--cizgi2); stroke-width: 2; transition: stroke .3s; }
+  .bag.akiyor { stroke: var(--vurgu); stroke-dasharray: 6 6; animation: ak .6s linear infinite; }
+  .bag.bitti { stroke: var(--yesil); }
+  @keyframes ak { to { stroke-dashoffset: -12; } }
+  .sutunlar { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 34px; }
+  .sutun { display: flex; flex-direction: column; gap: 30px; }
+  .dugum { position: relative; width: 186px; background: var(--kart); border: 1.5px solid var(--cizgi2); border-radius: 12px;
+           padding: 11px 12px 9px; box-shadow: 0 1px 2px rgba(16,24,40,.06); transition: border-color .3s, box-shadow .3s; }
+  .dugum .ust-satir { display: flex; align-items: center; gap: 9px; }
+  .ikon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .dugum b { font-size: 13px; line-height: 1.2; }
+  .dugum .alt { font-size: 11.5px; color: var(--soluk); margin-top: 6px; }
+  .dugum .sonuc { font-size: 11.5px; font-weight: 600; color: var(--yesil); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--cizgi);
+                  opacity: 0; transition: opacity .3s; }
+  .dugum::before, .dugum::after { content: ""; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -5px;
+           border-radius: 50%; background: #fff; border: 1.5px solid var(--cizgi2); }
+  .dugum::before { left: -6px; } .dugum::after { right: -6px; }
+  .dugum.giris::before, .dugum.cikis::after { display: none; }
+  .dugum.calisiyor { border-color: var(--vurgu); box-shadow: 0 0 0 4px var(--vurgu-acik); }
+  .dugum.bitti { border-color: var(--yesil); }
+  .dugum.bitti .sonuc { opacity: 1; }
+  .rozet { position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; border-radius: 50%; background: var(--yesil);
+           display: grid; place-items: center; transform: scale(0); transition: transform .25s; }
+  .dugum.bitti .rozet { transform: scale(1); }
+
+  /* Özet kartları */
+  .ozet { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
+  .ozet .kart { padding: 14px 16px; }
+  .ozet .etiket { font-size: 12.5px; color: var(--soluk); display: flex; align-items: center; gap: 7px; }
+  .ozet .sayi { font-size: 28px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em; }
+  .ozet .not { font-size: 12px; color: var(--soluk); }
+  .nokta { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Tablo + ayrıntı */
+  .izgara { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; margin-bottom: 22px; align-items: start; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--soluk); text-transform: uppercase; letter-spacing: .05em;
+       padding: 12px 14px; border-bottom: 1px solid var(--cizgi); background: #fafbfc; }
+  th:first-child { border-top-left-radius: 14px; } th:last-child { border-top-right-radius: 14px; }
+  td { padding: 11px 14px; border-bottom: 1px solid #eef0f3; vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr { cursor: pointer; transition: background .15s; }
+  tbody tr:hover { background: #f8f9fb; }
+  tbody tr.secili { background: var(--vurgu-acik); }
+  .sag { text-align: right; font-variant-numeric: tabular-nums; }
+  .urun-ad { font-weight: 600; }
+  .urun-alt { font-size: 12px; color: var(--soluk); }
+  .rozet-durum { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .TUKENDI { color: var(--kirmizi); background: var(--kirmizi-acik); }
+  .KRITIK { color: var(--turuncu); background: var(--turuncu-acik); }
+  .AZALIYOR { color: var(--sari); background: var(--sari-acik); }
+  .YETERLI { color: var(--yesil); background: var(--yesil-acik); }
+  .yontem { font-size: 12px; color: var(--soluk); white-space: nowrap; }
+  .siparis-sayi { font-weight: 700; }
+  .siparis-yok { color: #b0b6c0; }
+
+  .ayrinti { padding: 18px 20px; position: sticky; top: 16px; }
+  .ayrinti h2 { font-size: 17px; margin: 0; }
+  .ayrinti .ust-bilgi { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .ayrinti .kod { font-size: 12.5px; color: var(--soluk); margin-top: 2px; }
+  .grafik { margin: 14px 0 6px; }
+  .grafik svg { width: 100%; height: auto; display: block; }
+  .lejant { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--soluk); margin-bottom: 14px; }
+  .lejant i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .adimlar { border-top: 1px solid var(--cizgi); padding-top: 4px; }
+  .adim { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--cizgi); }
+  .adim:last-child { border-bottom: 0; padding-bottom: 0; }
+  .adim .no { width: 22px; height: 22px; border-radius: 50%; background: var(--zemin); border: 1px solid var(--cizgi);
+              font-size: 11.5px; font-weight: 700; display: grid; place-items: center; color: var(--soluk); }
+  .adim b { font-size: 13px; }
+  .adim .formul { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; background: #f6f7f9; border-radius: 6px;
+                  padding: 6px 9px; margin-top: 5px; color: #1f2937; }
+  .adim .aciklama { font-size: 12.5px; color: var(--soluk); margin-top: 3px; }
+  .karsilastir { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .karsilastir div { border: 1px solid var(--cizgi); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; }
+  .karsilastir div.kazanan { border-color: var(--yesil); background: var(--yesil-acik); }
+  .karsilastir span { display: block; font-size: 11.5px; color: var(--soluk); }
+
+  /* Tedarikçi siparişleri */
+  .tedarikciler { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .tedarikci { padding: 16px 18px; }
+  .tedarikci h3 { margin: 0 0 10px; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; }
+  .tedarikci h3 span { font-size: 12px; color: var(--soluk); font-weight: 500; }
+  .kalem { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #eef0f3; font-size: 13.5px; }
+  .kalem:last-of-type { border-bottom: 0; }
+  .kalem .adet { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kalem .koli { color: var(--soluk); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .bos { padding: 18px; color: var(--soluk); }
+  .dipnot { margin-top: 26px; font-size: 12px; color: var(--soluk); text-align: center; }
+</style>
+</head>
+<body>
+<header class="ust"><div class="ust-ic">
+  <div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></div>
+  <div class="baslik"><b>Stok Tahmini</b><span>Haftalık satış tahmini ve sipariş taslağı</span></div>
+  <div class="bosluk"></div>
+  <div class="cip">Dosya <b id="dosya"></b></div>
+  <div class="cip">Tarih <b id="tarih"></b></div>
+  <button class="dugme" id="calistir"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg>Akışı çalıştır</button>
+</div></header>
+
+<main>
+  <div class="bolum-baslik">Akış</div>
+  <div class="tuval-kap"><div class="tuval" id="tuval">
+    <svg class="baglar" id="baglar"></svg>
+    <div class="sutunlar">
+      <div class="sutun"><div class="dugum giris" id="d-excel"></div></div>
+      <div class="sutun"><div class="dugum" id="d-ho"></div><div class="dugum" id="d-dr"></div></div>
+      <div class="sutun"><div class="dugum" id="d-test"></div></div>
+      <div class="sutun"><div class="dugum" id="d-siparis"></div></div>
+      <div class="sutun"><div class="dugum cikis" id="d-ekran"></div><div class="dugum cikis" id="d-rapor"></div></div>
+    </div>
+  </div></div>
+
+  <div class="ozet" id="ozet"></div>
+
+  <div class="izgara">
+    <div>
+      <div class="bolum-baslik">Ürünler (en acil en üstte)</div>
+      <div class="kart"><table>
+        <thead><tr><th>Ürün</th><th class="sag">Stok</th><th class="sag">Tahmin</th><th>Son haftalar</th><th>Durum</th><th class="sag">Sipariş</th></tr></thead>
+        <tbody id="tablo"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <div class="bolum-baslik">Nasıl hesaplandı</div>
+      <div class="kart ayrinti" id="ayrinti"></div>
+    </div>
+  </div>
+
+  <div class="bolum-baslik">Sipariş taslağı (tedarikçi başına)</div>
+  <div class="tedarikciler" id="tedarikciler"></div>
+
+  <div class="dipnot">Programlamaya Giriş proje ödevi · Kerem Aydın · Python ile hesaplandı, Excel raporu: siparis_taslagi.xlsx</div>
+</main>
+
+<script>
+const VERI = /*VERI*/null;
+
+const sayi = (v, k = 1) => Number(v).toLocaleString("tr-TR", { maximumFractionDigits: k, minimumFractionDigits: 0 });
+const sinif = d => d.replace(/Ü/g, "U").replace(/İ/g, "I");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const urunler = VERI.urunler;
+const haftaSayisi = Math.max(...urunler.map(u => u.gecmis.length));
+
+document.getElementById("dosya").textContent = VERI.dosya;
+document.getElementById("tarih").textContent = VERI.tarih;
+
+/* ---------- Akış düğümleri ---------- */
+const ikon = (renk, yol) => `<div class="ikon" style="background:${renk}1a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${renk}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${yol}</svg></div>`;
+const sayHO = urunler.filter(u => u.yontem === "hareketli ortalama").length;
+const sayDR = urunler.length - sayHO;
+const siparisli = urunler.filter(u => u.siparis > 0);
+const tedarikciSay = Object.keys(VERI.gruplar).length;
+const dugumler = {
+  "d-excel":   [ikon("#16a34a", '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M16 8l-8 8"/>'), "Excel'i oku", "Stok + Satışlar sayfaları", `${urunler.length} ürün · ${haftaSayisi} hafta`],
+  "d-ho":      [ikon("#0e9384", '<path d="M3 12h18"/><path d="M3 6h18M3 18h18" opacity=".35"/>'), "Hareketli ortalama", "Son 4 haftanın ortalaması", `${urunler.length} tahmin`],
+  "d-dr":      [ikon("#7c3aed", '<path d="M4 19L20 5"/><circle cx="7" cy="14" r="1.3"/><circle cx="12" cy="11" r="1.3"/><circle cx="17" cy="9" r="1.3"/>'), "Doğrusal regresyon", "En küçük kareler: y = a + b·x", `${urunler.length} tahmin`],
+  "d-test":    [ikon("#2f5bea", '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'), "Geri test", "Son 4 haftada hatayı ölç, küçüğü seç", `${sayHO} ortalama · ${sayDR} regresyon`],
+  "d-siparis": [ikon("#e8590c", '<path d="M3 6h18l-2 12H5z"/><path d="M8 6V4h8v2"/>'), "Durum + sipariş", "tahmin + alt sınır − stok, koliye yuvarla", `${siparisli.length} üründe sipariş`],
+  "d-ekran":   [ikon("#111827", '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), "Ekran", "Bu sayfa", "Tablo + grafik"],
+  "d-rapor":   [ikon("#16a34a", '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'), "Sipariş taslağı", "siparis_taslagi.xlsx", `${tedarikciSay} tedarikçi`],
+};
+for (const [id, [ik, ad, alt, sonuc]] of Object.entries(dugumler)) {
+  document.getElementById(id).innerHTML =
+    `<div class="rozet"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+     <div class="ust-satir">${ik}<b>${ad}</b></div><div class="alt">${alt}</div><div class="sonuc">${sonuc}</div>`;
+}
+const baglar = [["d-excel","d-ho"],["d-excel","d-dr"],["d-ho","d-test"],["d-dr","d-test"],["d-test","d-siparis"],["d-siparis","d-ekran"],["d-siparis","d-rapor"]];
+function baglariCiz() {
+  const svg = document.getElementById("baglar"), kutu = document.getElementById("tuval").getBoundingClientRect();
+  svg.innerHTML = baglar.map(([a, b]) => {
+    const r1 = document.getElementById(a).getBoundingClientRect(), r2 = document.getElementById(b).getBoundingClientRect();
+    const x1 = r1.right - kutu.left, y1 = r1.top + r1.height / 2 - kutu.top, x2 = r2.left - kutu.left, y2 = r2.top + r2.height / 2 - kutu.top;
+    const dx = (x2 - x1) * 0.5;
+    return `<path class="bag" data-a="${a}" data-b="${b}" d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}"/>`;
+  }).join("");
+}
+const sira = [["d-excel"], ["d-ho", "d-dr"], ["d-test"], ["d-siparis"], ["d-ekran", "d-rapor"]];
+let calisiyor = false;
+async function akisiCalistir() {
+  if (calisiyor) return; calisiyor = true;
+  const bekle = ms => new Promise(r => setTimeout(r, ms));
+  document.querySelectorAll(".dugum").forEach(d => d.classList.remove("calisiyor", "bitti"));
+  document.querySelectorAll(".bag").forEach(b => b.classList.remove("akiyor", "bitti"));
+  for (const adim of sira) {
+    adim.forEach(id => document.getElementById(id).classList.add("calisiyor"));
+    document.querySelectorAll(".bag").forEach(b => { if (adim.includes(b.dataset.b)) b.classList.add("akiyor"); });
+    await bekle(520);
+    adim.forEach(id => { const d = document.getElementById(id); d.classList.remove("calisiyor"); d.classList.add("bitti"); });
+    document.querySelectorAll(".bag").forEach(b => { if (adim.includes(b.dataset.b)) { b.classList.remove("akiyor"); b.classList.add("bitti"); } });
+  }
+  calisiyor = false;
+}
+document.getElementById("calistir").addEventListener("click", akisiCalistir);
+
+/* ---------- Özet ---------- */
+const durumSay = d => urunler.filter(u => u.durum === d).length;
+const toplamSiparis = urunler.reduce((t, u) => t + u.siparis, 0);
+const ozet = [
+  ["TÜKENDİ", "Tükenen", "var(--kirmizi)", "stok sıfır"],
+  ["KRİTİK", "Kritik", "var(--turuncu)", "alt sınırın altında"],
+  ["AZALIYOR", "Azalıyor", "var(--sari)", "gelecek hafta düşecek"],
+  ["YETERLİ", "Yeterli", "var(--yesil)", "sipariş gerekmiyor"],
+];
+document.getElementById("ozet").innerHTML = ozet.map(([d, ad, renk, not]) =>
+  `<div class="kart"><div class="etiket"><span class="nokta" style="background:${renk}"></span>${ad}</div>
+   <div class="sayi">${durumSay(d)}</div><div class="not">${not}</div></div>`).join("") +
+  `<div class="kart"><div class="etiket"><span class="nokta" style="background:var(--vurgu)"></span>Toplam sipariş</div>
+   <div class="sayi">${sayi(toplamSiparis, 0)} <span style="font-size:15px;font-weight:600;color:var(--soluk)">adet</span></div>
+   <div class="not">${tedarikciSay} tedarikçiye</div></div>`;
+
+/* ---------- Tablo ---------- */
+function kucukGrafik(u) {
+  const g = u.gecmis.slice(-8), en = Math.max(...g, u.tahmin, 1), W = 96, H = 26, adim = W / g.length;
+  const nok = g.map((v, i) => `${(i * adim).toFixed(1)},${(H - 3 - (v / en) * (H - 6)).toFixed(1)}`);
+  const tx = W - 2, ty = H - 3 - (u.tahmin / en) * (H - 6);
+  const son = nok[nok.length - 1].split(",");
+  return `<svg width="${W + 4}" height="${H}" viewBox="0 0 ${W + 4} ${H}"><polyline points="${nok.join(" ")}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/>
+    <line x1="${son[0]}" y1="${son[1]}" x2="${tx}" y2="${ty.toFixed(1)}" stroke="var(--vurgu)" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <circle cx="${tx}" cy="${ty.toFixed(1)}" r="2.8" fill="var(--vurgu)"/></svg>`;
+}
+const tablo = document.getElementById("tablo");
+tablo.innerHTML = urunler.map((u, i) => `<tr data-i="${i}">
+  <td><div class="urun-ad">${esc(u.ad)}</div><div class="urun-alt">${esc(u.tedarikci)} · alt sınır ${u.alt_sinir}</div></td>
+  <td class="sag">${u.stok}</td>
+  <td class="sag">${sayi(u.tahmin)}<div class="yontem">${u.yontem === "hareketli ortalama" ? "ortalama" : "regresyon"}</div></td>
+  <td>${kucukGrafik(u)}</td>
+  <td><span class="rozet-durum ${sinif(u.durum)}">${u.durum}</span></td>
+  <td class="sag">${u.siparis > 0 ? `<span class="siparis-sayi">${u.siparis}</span>` : `<span class="siparis-yok">—</span>`}</td></tr>`).join("");
+tablo.addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) sec(+tr.dataset.i); });
+
+/* ---------- Ayrıntı: grafik + hesap adımları ---------- */
+function buyukGrafik(u) {
+  const g = u.gecmis, n = g.length, { a, b } = u.dogru;
+  const W = 560, H = 230, sol = 34, alt = 26, ust = 16, sag = 10;
+  const dogruY = x => Math.max(0, a + b * x);
+  const ho = g.slice(-4).reduce((t, v) => t + v, 0) / Math.min(4, n || 1);
+  const en = Math.max(...g, u.tahmin, dogruY(0), dogruY(n), ho, 1) * 1.15;
+  const gw = (W - sol - sag) / (n + 1), y = v => ust + (H - ust - alt) * (1 - v / en), x = i => sol + gw * (i + 0.5);
+  let s = "";
+  const kaba = en / 4, us = Math.pow(10, Math.floor(Math.log10(kaba)));
+  const cizgiAdim = [1, 2, 2.5, 5, 10].map(k => k * us).find(v => v >= kaba);
+  for (let v = 0; v <= en; v += cizgiAdim)
+    s += `<line x1="${sol}" x2="${W - sag}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${sol - 7}" y="${y(v) + 4}" text-anchor="end" font-size="10.5" fill="#9aa1ac">${sayi(v, 0)}</text>`;
+  g.forEach((v, i) => {
+    s += `<rect x="${x(i) - gw * 0.32}" y="${y(v)}" width="${gw * 0.64}" height="${y(0) - y(v)}" rx="3" fill="${i >= n - 4 ? "#b9c3d3" : "#dbe1ea"}"/>`;
+    if (n <= 16 || i % 2 === 0) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#9aa1ac">${i + 1}</text>`;
+  });
+  s += `<rect x="${x(n) - gw * 0.32}" y="${y(u.tahmin)}" width="${gw * 0.64}" height="${y(0) - y(u.tahmin)}" rx="3" fill="url(#cizgili)" stroke="var(--vurgu)" stroke-width="1.5"/>`;
+  s += `<text x="${x(n)}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--vurgu)">${n + 1}</text>`;
+  s += `<text x="${x(n)}" y="${y(u.tahmin) - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--vurgu)">${sayi(u.tahmin)}</text>`;
+  const drSecili = u.yontem === "doğrusal regresyon";
+  s += `<line x1="${x(0)}" y1="${y(dogruY(0))}" x2="${x(n)}" y2="${y(dogruY(n))}" stroke="var(--mor)" stroke-width="${drSecili ? 2.4 : 1.4}" stroke-dasharray="${drSecili ? "" : "5 4"}" opacity="${drSecili ? 1 : .6}"/>`;
+  s += `<line x1="${x(n - 4) - gw * 0.4}" y1="${y(ho)}" x2="${x(n) + gw * 0.4}" y2="${y(ho)}" stroke="#0e9384" stroke-width="${drSecili ? 1.4 : 2.4}" stroke-dasharray="${drSecili ? "5 4" : ""}" opacity="${drSecili ? .6 : 1}"/>`;
+  if (u.alt_sinir > 0 && u.alt_sinir < en)
+    s += `<line x1="${sol}" x2="${W - sag}" y1="${y(u.alt_sinir)}" y2="${y(u.alt_sinir)}" stroke="var(--kirmizi)" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/><text x="${sol + 4}" y="${y(u.alt_sinir) - 4}" font-size="10.5" fill="var(--kirmizi)" paint-order="stroke" stroke="#fff" stroke-width="3">alt sınır ${u.alt_sinir}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}"><defs><pattern id="cizgili" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e8eefe"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b8c8fb" stroke-width="3"/></pattern></defs>${s}</svg>`;
+}
+function sec(i) {
+  const u = urunler[i], g = u.gecmis, n = g.length, { a, b } = u.dogru;
+  tablo.querySelectorAll("tr").forEach(tr => tr.classList.toggle("secili", +tr.dataset.i === i));
+  const hHO = u.hatalar["hareketli ortalama"], hDR = u.hatalar["doğrusal regresyon"];
+  const drSecili = u.yontem === "doğrusal regresyon";
+  const son4 = g.slice(-4);
+  const tahminFormul = drSecili
+    ? `y = ${sayi(a, 2)} ${b < 0 ? "−" : "+"} ${sayi(Math.abs(b), 2)}·x  →  x = ${n}: ${sayi(u.tahmin)}`
+    : `(${son4.join(" + ")}) / ${son4.length} = ${sayi(u.tahmin)}`;
+  const tahminAciklama = drSecili
+    ? `Satış her hafta ortalama ${sayi(Math.abs(b), 2)} adet ${b >= 0 ? "artıyor" : "azalıyor"}; doğru bir sonraki haftaya uzatıldı.`
+    : "Son 4 haftanın satışlarının ortalaması.";
+  let durumAciklama;
+  if (u.durum === "TÜKENDİ") durumAciklama = "Stok 0.";
+  else if (u.durum === "KRİTİK") durumAciklama = `Stok ${u.stok}, alt sınır ${u.alt_sinir}'in altında.`;
+  else durumAciklama = `Gelecek hafta sonunda kalacak: ${u.stok} − ${sayi(u.tahmin)} = ${sayi(u.stok - u.tahmin)} ${u.durum === "AZALIYOR" ? "<" : "≥"} alt sınır ${u.alt_sinir}`;
+  const gerekli = u.tahmin + u.alt_sinir - u.stok;
+  const siparisFormul = gerekli <= 0
+    ? `${sayi(u.tahmin)} + ${u.alt_sinir} − ${u.stok} = ${sayi(gerekli)} ≤ 0  →  sipariş yok`
+    : `${sayi(u.tahmin)} + ${u.alt_sinir} − ${u.stok} = ${sayi(gerekli)}<br>${u.koli_adedi}'li koliye yukarı yuvarla: ${u.siparis / u.koli_adedi} koli = ${u.siparis} adet`;
+  const kutu = (ad, h, secili) => `<div class="${secili ? "kazanan" : ""}"><span>${ad}</span>ortalama hata <b>${h == null ? "—" : sayi(h, 2)}</b> adet${secili ? " ✓" : ""}</div>`;
+  document.getElementById("ayrinti").innerHTML = `
+    <div class="ust-bilgi"><div><h2>${esc(u.ad)}</h2><div class="kod">${esc(u.kod)} · ${esc(u.tedarikci)} · stok ${u.stok}</div></div>
+      <span class="rozet-durum ${sinif(u.durum)}">${u.durum}</span></div>
+    <div class="grafik">${buyukGrafik(u)}</div>
+    <div class="lejant"><span><i style="background:#c7cfdc"></i>Satış (koyu: test haftaları)</span>
+      <span><i style="background:var(--mor)"></i>Regresyon doğrusu</span><span><i style="background:#0e9384"></i>Hareketli ortalama</span>
+      <span><i style="background:var(--vurgu)"></i>Hafta ${n + 1} tahmini</span></div>
+    <div class="adimlar">
+      <div class="adim"><div class="no">1</div><div><b>Geri test: hangi yöntem?</b><div class="aciklama">İki yöntem son 4 haftayı, o haftayı görmeden tahmin etti. Hatası küçük olan seçildi.</div>
+        <div class="karsilastir">${kutu("Hareketli ortalama", hHO, !drSecili)}${kutu("Doğrusal regresyon", hDR, drSecili)}</div></div></div>
+      <div class="adim"><div class="no">2</div><div><b>Tahmin: ${sayi(u.tahmin)} adet</b><div class="formul">${tahminFormul}</div><div class="aciklama">${tahminAciklama}</div></div></div>
+      <div class="adim"><div class="no">3</div><div><b>Durum: ${u.durum}</b><div class="aciklama">${durumAciklama}</div></div></div>
+      <div class="adim"><div class="no">4</div><div><b>Sipariş: ${u.siparis > 0 ? u.siparis + " adet" : "yok"}</b><div class="formul">gerekli = tahmin + alt sınır − stok<br>= ${siparisFormul}</div></div></div>
+    </div>`;
+}
+
+/* ---------- Tedarikçiler ---------- */
+const ted = Object.entries(VERI.gruplar);
+document.getElementById("tedarikciler").innerHTML = ted.length ? ted.map(([ad, liste]) =>
+  `<div class="kart tedarikci"><h3>${esc(ad)}<span>${liste.length} kalem · ${liste.reduce((t, k) => t + k.siparis, 0)} adet</span></h3>
+   ${liste.map(k => `<div class="kalem"><span>${esc(k.ad)}</span><span class="adet">${k.siparis}<span class="koli">(${k.siparis / k.koli} koli)</span></span></div>`).join("")}</div>`).join("")
+  : `<div class="kart bos">Bu hafta sipariş gerekmiyor.</div>`;
+
+sec(0);
+baglariCiz();
+window.addEventListener("resize", baglariCiz);
+setTimeout(akisiCalistir, 300);
+</script>
+</body>
+</html>
