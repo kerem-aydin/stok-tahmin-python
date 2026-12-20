@@ -30,6 +30,12 @@ python ekran.py                  # sonucu tarayıcıda görsel ekranla açar
 
 Windows'ta `python` komutu tanınmıyorsa aynı komutları `py` ile yazın (`py ekran.py`).
 
+### Etkileşimli sunum
+
+- `py sunum.py` ile sunumu oluşturup tarayıcıda açın. **Akışı oynat** ile Excel'den siparişe geçişi izleyin. Tabloda bir ürüne tıklayarak iki yöntemin hatalarını, tahmini ve koli hesabını inceleyin.
+- `py sunum.py --html` yalnızca **sunum.html** dosyasını üretir. Siteye bu tek dosyayı koymak yeterli. Grafikler, çizimler ve indirilebilir Excel raporu dosyanın içindedir. Görüntülemek için Python veya internet gerekmez.
+- **Codex'in eklediği bölüm** `sunum.py` ve `sunum_kaynak/` içindeki arayüzdür. Python her seferinde geçici klasörde `ornek_veri_uret.uret` ile aynı uydurma Excel'i üretir. `ekran.ekran_verisi` mevcut tahmin ve sipariş hesaplarını çalıştırır. JavaScript sonuçları görselleştirir. Örneğin kesme taşı için yaklaşık 21,3 adet tahmin ve 15 adet alt sınır, stok sıfırken 25'lik iki koli siparişe dönüşür. Taslak hiçbir yere gönderilmez.
+
 ### Görsel ekran
 
 `ekran.py` aynı hesabı yapar, Excel raporunu üretir ve sonucu tarayıcıda açar. Üstte programın akışı adım adım çalışır: Excel okunur, iki tahmin yöntemi denenir, geri test kazananı seçer, sipariş hesaplanır. Altında ürün tablosu, seçilen ürünün satış grafiği ve hesabın adım adım dökümü, en altta tedarikçi başına sipariş taslağı yer alır.
@@ -75,7 +81,7 @@ Regresyon hazır bir kütüphaneyle değil, formülüyle yazıldı. Böylece hes
 
 ## Yapay zekâ kullanımı
 
-Proje baştan sona **Claude Code** (Anthropic) ile geliştirildi.
+İlk sürüm **Claude Code** (Anthropic) ile geliştirildi. Etkileşimli sunum daha sonra **Codex** (OpenAI, GPT-6.3 Astra modeli) ile eklendi.
 
 - **Fikir:** Yapay zekâyla birlikte, gerçek bir ihtiyaçtan (Excel'de stok tutan firmalar) yola çıkarak konu seçildi. Kapsam bilerek küçük tutuldu: tek dosya girdi, iki tahmin yöntemi, tek rapor.
 - **Tasarım:** Programın dört parçaya bölünmesi (okuma, tahmin, sipariş, rapor) ve her parçanın tek bir işi yapması yapay zekâyla tartışılarak belirlendi.

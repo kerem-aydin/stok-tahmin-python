@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103c31">
+<title>StokPilot · Haftalık stok planı</title>
+<link rel="icon" href="data:,">
+<style>/*STIL*/</style>
+</head>
+<body>
+<!--URUNLER-->
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#ozet" aria-label="StokPilot ana sayfa">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M1 23l17 9 17-9v5L18 37 1 28Z" fill="#123e32" transform="translate(0 -2)"/>
+        <path d="M1 15l17 9 17-9v5l-17 9L1 20Z" fill="#1a9266"/>
+        <path d="M1 10l17-9 17 9-17 9Z" fill="#163f33"/>
+        <path d="M18 1l17 9-8 4.3L10 5.3Z" fill="#a8e759"/>
+      </svg>StokPilot
+    </a>
+    <nav aria-label="Sayfalar">
+      <a href="#ozet"><i data-icon="grid"></i>Genel bakış</a>
+      <a href="#analiz"><i data-icon="chart"></i>Ürün analizi</a>
+      <a href="#siparis"><i data-icon="bag"></i>Sipariş taslağı<span id="count"></span></a>
+    </nav>
+    <div class="tools">
+      <button id="info" title="Proje hakkında"><span class="dot"></span>Örnek veri<i data-icon="info"></i></button>
+      <button id="full" title="Tam ekran" aria-label="Tam ekran"><i data-icon="full"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <div class="row"><h1 id="title">Haftalık stok planı</h1><span id="week"></span></div>
+    <div class="actions">
+      <button class="btn" id="play"><i data-icon="play"></i>Akışı oynat</button>
+      <a class="btn primary" id="download" download="ornek_siparis_taslagi.xlsx"><i data-icon="download"></i>Excel indir</a>
+    </div>
+  </div>
+  <section id="ozet" aria-label="Genel bakış">
+    <div class="overview">
+      <article class="panel trend">
+        <div class="between">
+          <h2>Haftalık satış tahmini</h2>
+          <label class="select"><select id="range" aria-label="Grafikteki geçmiş hafta sayısı">
+            <option value="12">Son 12 hafta</option><option value="8">Son 8 hafta</option><option value="4">Son 4 hafta</option>
+          </select><i data-icon="down"></i></label>
+        </div>
+        <div class="linehead">
+          <div id="metric" class="row"></div>
+          <div class="legend"><span>Gerçekleşen</span><span>Tahmin</span></div>
+        </div>
+        <div class="plot" id="overviewChart"></div>
+      </article>
+      <article class="panel distribution">
+        <div class="between"><h2>Stok durumu</h2><i data-icon="box"></i></div>
+        <div class="ringrow"><div id="ring"></div><div id="key"></div></div>
+        <a href="#siparis" id="summary"></a>
+      </article>
+    </div>
+    <article class="panel products">
+      <div class="between filters">
+        <h2>Ürünler <span id="matches"></span></h2>
+        <div class="row">
+          <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="Ürün veya kod ara" placeholder="Ürün ara…"></label>
+          <label class="select"><i data-icon="filter"></i><select id="filter" aria-label="Stok durumuna göre filtrele"><option value="">Tüm durumlar</option></select><i data-icon="down"></i></label>
+        </div>
+      </div>
+      <div id="table"></div>
+    </article>
+  </section>
+  <section id="analiz" hidden aria-label="Ürün analizi"></section>
+  <section id="siparis" hidden aria-label="Sipariş taslağı"></section>
+  <footer class="between"><span>Kerem Aydın · Sakarya Üniversitesi</span><span>Kurgusal hırdavat mağazası · Örnek veri</span></footer>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="between"><h2 id="aboutTitle">StokPilot hakkında</h2><button class="close" aria-label="Kapat"><i data-icon="close"></i></button></div>
+  <p>Kerem Aydın · Sakarya Üniversitesi<br>Programlamaya Giriş projesi</p>
+  <p>Bu sunumdaki ürünler, satışlar ve tedarikçiler kurgusaldır. Python, 12 haftalık Excel verisini okuyup her ürün için iki yöntemi geçmiş satışlarla sınar.</p>
+  <p>Grafikteki tahmin, ürün tahminlerinin toplamıdır. Ekranda sayılar yuvarlanır. Siparişi hesaplarken program tam değerleri kullanır. Kampanya ve mevsim etkileri hesaba katılmaz.</p>
+  <p>Her şey çevrimdışı çalışır. Taslak tedarikçiye gönderilmez.</p>
+</dialog>
+<dialog id="flow" aria-labelledby="flowTitle">
+  <div class="between"><h2 id="flowTitle">Excel’den siparişe</h2><button class="close" aria-label="Kapat"><i data-icon="close"></i></button></div>
+  <div id="track"></div>
+  <div id="scene" aria-live="polite"></div>
+  <div class="between controls">
+    <button id="pause" class="btn"></button>
+    <div class="row"><button class="btn" id="prev" aria-label="Önceki adım"><i data-icon="back"></i></button><button class="btn primary" id="next"></button></div>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+<noscript>Sunumdaki grafikleri ve siparişleri görmek için tarayıcıda JavaScript'i etkinleştirin.</noscript>
+<script>
+"use strict";
+const data = /*VERI*/null;
+/*UYGULAMA*/
+</script>
+</body>
+</html>

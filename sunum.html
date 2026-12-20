@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103c31">
+<title>StokPilot · Haftalık stok planı</title>
+<link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}
+:root{
+  --ink:#182621;--muted:#63726d;--line:#e2e8e5;--green:#147652;--forest:#103e30;
+  --lime:#b9f86d;--soft:#ecf7f0;--gap:22px;
+  font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f5f7f6;
+  font-variant-numeric:tabular-nums;
+}
+body,h1,h2,h3,p,ol{margin:0}
+button,input,select{font:inherit;color:inherit;background:none;border:0;min-width:0;padding:0}
+button,select,a{cursor:pointer;touch-action:manipulation}
+a{text-decoration:none;color:inherit}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #41bc8e;outline-offset:2px}
+button,nav a,.btn,.row,.between,.identity,.tools,.actions,.top,.brand,.heading,.badge,.legend,.legend span,.select,.search,#week,.subject{
+  display:flex;align-items:center;gap:9px
+}
+.between,.top,.heading{justify-content:space-between}
+[hidden]{display:none!important}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.icon,i{display:block;width:18px;height:18px;flex:none}
+.wrap{width:min(91%,1280px);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top{height:74px}
+.brand{font-size:24px;letter-spacing:-1.2px;font-weight:750;color:#102f26}
+.brand svg{width:33px}
+nav{display:flex;align-self:stretch;gap:35px}
+nav a{position:relative;font-weight:550;color:#67716e;font-size:14px;white-space:nowrap}
+nav a[aria-current],nav a:hover,.tools button:hover{color:var(--green)}
+nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;background:var(--green);height:3px;border-radius:4px}
+#count,#matches{padding:2px 7px;background:#edf2ef;font-weight:650;font-size:12px;border-radius:7px;color:#51675f}
+#count{background:#e3f5e9;color:#11734f}
+.tools{gap:18px;color:#53635d;font-size:13px;font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:#24aa75;box-shadow:0 0 0 4px #e5f7ed}
+#info i,#info svg{width:15px;height:15px}
+#full{padding:4px 0 4px 18px;border-left:1px solid var(--line)}
+#full i,#full svg{width:20px;height:20px}
+.heading{margin:30px 0 24px}
+h1{font-size:clamp(26px,2.4vw,34px);font-weight:660;line-height:1.18;letter-spacing:-1.25px}
+h2{font-size:19px;letter-spacing:-.55px;font-weight:650;line-height:1.3}
+h3{font-size:15px;font-weight:650;letter-spacing:-.15px}
+#week{font-size:13px;gap:6px;background:#e8edea;color:#52605b;padding:5px 10px;border-radius:7px;margin-left:6px;font-weight:550}
+#week svg{width:15px;height:15px}
+.actions{gap:12px}
+.btn,.search,.select{border:1px solid #d9e1dd;border-radius:10px;background:white;color:#34433d;position:relative}
+.btn{font-weight:600;justify-content:center;padding:0 17px;height:42px;transition:background .2s;box-shadow:0 1px 2px #12221909}
+.btn:hover,.select:hover{background:#f4faf6;border-color:#b1c7bc}
+#play svg,#pause svg{fill:currentColor;width:15px;margin-left:2px}
+.primary{background:var(--forest);color:#fff;border-color:var(--forest)}
+.primary:hover{background:#1a5c48;border-color:#1a5c48}
+.panel,dialog{border:1px solid var(--line);border-radius:19px;background:white;box-shadow:0 2px 5px #1b3c2e04,0 4px 12px #1b3c2e02}
+.overview,.details,.suppliers{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.92fr) minmax(350px,1fr)}
+.trend,.distribution,.steps,.supplier,.banner,.picker{padding:24px 26px}
+.trend,.distribution{display:flex;flex-direction:column;min-width:0;min-height:334px}
+.trend{
+  background:radial-gradient(ellipse at 95% 120%,#23573e 0,transparent 66%),linear-gradient(115deg,#102e28,#0e392d);
+  color:#fff;border:0;padding:22px 28px 21px;
+}
+.trend h2{font-size:17px;font-weight:530;letter-spacing:-.3px;color:#f1fbf6}
+.trend .select{border-color:#ffffff38;background:#ffffff0b;color:#f8fffb;font-size:12px;height:32px;border-radius:8px}
+.trend select{padding-left:11px;padding-right:32px}
+.select i:last-child{pointer-events:none;position:absolute;right:10px}
+.select i:last-child,.select i:last-child svg{width:15px;height:15px}
+select{appearance:none;position:relative;z-index:1;height:100%;padding:0 32px 0 36px;border-radius:inherit}
+option{color:var(--ink);background:white}
+.linehead{display:flex;align-items:center;justify-content:space-between;margin:5px 0 6px}
+.trend .row{color:#c1d5cc;font-size:16px;font-weight:450;align-items:baseline}
+.trend strong{font-size:46px;letter-spacing:-2px;font-weight:600;color:#fff;line-height:1.2}
+.change{display:flex;align-items:center;gap:3px;color:#ffceac;font-weight:600;font-size:12px;background:#ffa37122;padding:4px 7px;border-radius:7px;align-self:center;margin:8px 0 0 5px}
+.change svg{width:14px;height:14px;stroke-width:2.5}
+.compare,.legend{font-size:12px;color:#c1d5cc}
+.compare{align-self:center;margin-top:8px}
+.legend{gap:18px;color:#dfede5;margin-top:10px}
+.legend span{gap:7px}
+.legend span:before{content:"";width:18px;border-top:2.5px solid var(--lime)}
+.legend span+span:before{border-top:2px dashed white}
+.plot{flex:1;position:relative;min-height:170px;margin-top:5px;overflow:hidden}
+.plot svg{position:absolute;inset:0;overflow:hidden;width:100%;height:100%}
+.plot text{fill:#adc5bb;font:12px "Segoe UI",system-ui,sans-serif}
+.plot .future{fill:white;font-weight:600}
+.plot rect{cursor:crosshair;outline-offset:-3px}
+.guide{stroke:#cadece40;stroke-dasharray:3 5}
+.tooltip{position:absolute;padding:6px 9px;background:white;color:var(--ink);font-weight:600;font-size:12px;border-radius:6px;pointer-events:none;box-shadow:0 4px 22px #001e1750}
+.reveal{animation:draw .85s ease-out}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.pulse{animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.distribution>.between i{color:#71817b}
+.distribution>.between i,.distribution>.between svg{width:21px;height:21px}
+.ringrow{display:flex;align-items:center;gap:clamp(18px,2vw,36px);flex:1;margin:17px 0 21px}
+#ring{width:45%;max-width:163px;position:relative}
+#ring svg{width:100%;display:block;transform:rotate(-90deg);animation:spin .95s ease-out}
+@keyframes spin{from{transform:rotate(-180deg);opacity:0}}
+#ring div{position:absolute;inset:0;display:grid;align-content:center;text-align:center;color:var(--muted);font-size:13px}
+#ring strong{font-size:34px;letter-spacing:-1px;line-height:1.1;color:var(--ink);font-weight:650}
+#key{flex:1;display:grid;gap:6px}
+.red{--tone:#f16b5d;--bg:#ffedea;--text:#b73229}
+.gold{--tone:#ffb844;--bg:#fff4db;--text:#915609}
+.green{--tone:#21ac80;--bg:#e2f7ed;--text:#10744f}
+.orange{--tone:#ed8438;--bg:#fff2e1;--text:#964028}
+#key button{font-size:14px;color:#42504b;padding:5px 3px;gap:10px}
+#key button:hover{color:var(--green);text-decoration:underline}
+#key strong{margin-left:auto;font-size:15px;color:var(--ink)}
+#key b,.badge b{background:var(--tone);width:10px;height:10px;border-radius:50%}
+#summary,.result{display:flex;gap:13px;align-items:center;background:#edf7f0;padding:13px 15px;border-radius:12px;color:#164e39}
+#summary:hover,.result:hover{background:#def3e5}
+.boxicon{background:#d5edde;border-radius:10px;display:grid;place-items:center;width:42px;height:42px;color:var(--green)}
+.boxicon svg{width:22px;height:22px}
+#summary strong{font-size:16px;font-weight:650;letter-spacing:-.2px}
+small{font-size:12px;color:var(--muted);font-weight:450;display:block;margin-top:2px}
+#summary>.icon,.result>.icon{margin-left:auto;width:21px;height:21px}
+.products{margin-top:var(--gap);overflow:hidden}
+.filters{padding:19px 25px}
+.filters h2{display:flex;align-items:center;gap:9px}
+.search,.select{height:36px;font-size:13px;font-weight:500;border-radius:9px}
+.search{padding:0 11px;width:211px;font-weight:400;gap:8px}
+.search input{width:100%}
+.search input:focus{outline:none}
+.search:focus-within{border-color:var(--green)}
+.search svg{color:#76857f;width:17px}
+.search input::placeholder{color:#7c8984}
+.select i:first-child{position:absolute;left:11px;width:17px}
+.product{display:grid;grid-template-columns:2fr 1.05fr .74fr .83fr 1.08fr .69fr 18px;gap:12px;align-items:center;padding:11px 26px;min-height:66px;border-top:1px solid #e9eeeb;font-weight:500}
+.product.labels{background:#f8faf9;font-size:12.5px;min-height:40px;color:#64726c;font-weight:550;padding-block:10px}
+a.product:hover,.supplier a:hover{background:#f3faf6}
+a.product:focus-visible{outline-offset:-3px}
+.product>.icon{color:#85928d;justify-self:end;width:16px}
+.identity{font-weight:600;gap:13px}
+.art{display:grid;place-items:center;width:42px;height:42px;background:#f4f6f5;border:1px solid #edf0ee;border-radius:10px;flex:none}
+.art svg{width:80%;height:80%;filter:drop-shadow(0 2px 1px #101e1720)}
+.spark{width:86px;color:#229673}
+.qty{font-weight:650}
+.badge{width:max-content;gap:6px;font-weight:600;font-size:12px;background:var(--bg);color:var(--text);padding:5px 10px;border-radius:30px}
+.badge b{width:6px;height:6px}
+.empty{text-align:center;padding:35px}
+.empty button{display:inline;color:var(--green);text-decoration:underline}
+footer{font-size:12px;color:#6e7e76;padding:22px 2px 34px}
+
+.picker,.banner{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--gap);padding-block:18px}
+.picker .between{gap:20px}
+.picker .art{width:56px;height:56px}
+.details{grid-template-columns:minmax(0,1.33fr) minmax(400px,1fr)}
+.details .trend{min-height:367px;gap:9px}
+.details .legend{margin:0}
+.stats{margin-top:var(--gap);display:flex;padding:22px 0}
+.stats div{width:25%;color:var(--muted);font-size:13px;text-align:center}
+.stats div:last-child,.stats div:last-child b{color:var(--green)}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;color:var(--ink);font-size:20px;font-weight:600;margin-top:4px}
+ol{counter-reset:steps;padding:0 0 0 36px;list-style:none}
+li{position:relative;margin-top:19px;animation:up .4s ease-out both}
+li:before{counter-increment:steps;content:counter(steps);position:absolute;left:-36px;top:-1px;display:grid;place-items:center;width:25px;height:25px;background:#dff5e6;color:#166642;font-size:13px;font-weight:650;border-radius:50%}
+li:not(:last-child):after{content:"";position:absolute;left:-24px;top:28px;bottom:-14px;border-left:1px dashed #bfd5c7}
+li:nth-child(2){animation-delay:.15s}
+li:nth-child(3){animation-delay:.3s}
+li:nth-child(4){animation-delay:.45s}
+p{color:var(--muted);margin:4px 0;font-size:14px;line-height:1.55}
+p b{font-weight:600;color:var(--ink)}
+.methods{margin-top:10px;font-size:13px}
+.methods div{padding:7px 10px;display:flex;justify-content:space-between;align-items:center;background:#f6f8f7;border-radius:7px;margin-top:4px}
+.methods strong{display:flex;align-items:center;gap:5px;font-weight:600}
+.methods .winner{background:#e2f7e9;color:#106341}
+.methods svg{height:16px;width:16px}
+.result{font-weight:650;margin-top:9px}
+.suppliers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.supplier{display:flex;flex-direction:column}
+.supplier>.identity:first-child{padding:0 0 18px}
+.supplier a{padding:18px 0;border-top:1px solid var(--line);font-size:13px}
+.supplier a b{margin-left:auto;white-space:nowrap}
+.supplier button{margin-top:auto}
+.supplier a:last-of-type{margin-bottom:12px}
+#toast:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;color:#fff;background:var(--forest);border-radius:10px;z-index:5}
+dialog{width:min(94%,520px);color:var(--ink);border:0;padding:25px}
+dialog::backdrop{background:#071c16a6;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+#about p{margin-top:16px}
+.close{padding:7px;background:#f2f6f4;border-radius:50%}
+#flow{width:min(94%,770px);padding:26px 30px}
+#flow h2{font-size:23px}
+#track{display:flex;justify-content:space-between;margin:24px 0}
+#track button{width:20%;flex-direction:column;gap:5px;position:relative;color:var(--muted);font-size:13px}
+#track span{border-radius:50%;display:grid;place-items:center;width:42px;height:42px;background:#f2f6f4;z-index:1}
+#track button+button:before{content:"";height:2px;position:absolute;top:21px;right:50%;width:100%;background:var(--line)}
+#track .current,#track .done{color:var(--green);font-weight:600}
+#track .current span{background:var(--forest);color:var(--lime);box-shadow:0 0 0 4px #cff4c2}
+#track .done span{background:#ddf6e6}
+#track button.done:before{background:#84d59e}
+#track button.current:before{background:linear-gradient(90deg,#79d8a3,#166042,#79d8a3);background-size:45% 100%;animation:slide 1.2s linear infinite}
+@keyframes slide{to{background-position:82% 0}}
+#scene{min-height:342px;background:linear-gradient(130deg,#102e28,#114432);border-radius:15px;padding:27px;color:white;text-align:center;display:grid;place-items:center;position:relative;overflow:hidden}
+#track .current:not(:last-child):after{content:"";position:absolute;top:calc(100% + 5px);height:2px;background:var(--green);width:50%;transform-origin:left;animation:progress 6s linear both}
+@keyframes progress{from{transform:scaleX(0)}}
+#flow:not(.playing) #track .current:before,#flow:not(.playing) #track .current:after{animation-play-state:paused}
+.parcels{display:flex;justify-content:center;gap:12px}
+.parcels span{display:flex;align-items:center;gap:6px;color:var(--lime);margin-top:15px;animation:up .5s calc(.32s * var(--n)) both}
+.parcels svg{width:26px;height:26px}
+.frame{animation:up .4s ease-out;width:100%}
+@keyframes up{from{transform:translateY(9px);opacity:0}}
+.subject{justify-content:center;color:var(--lime);font-weight:600}
+.subject .art{width:30px;height:30px;border-radius:7px}
+.frame h3{font-size:26px;line-height:1.25;letter-spacing:-.65px;margin:14px 0 8px}
+.frame p,.frame small{color:#c4d8d0;max-width:470px;margin:auto}
+.frame .methods,.formula,.split{margin:20px auto 0;max-width:450px;color:var(--ink);font-size:15px}
+.frame .methods div{padding:14px}
+.frame .winner{background:var(--lime)}
+.formula{background:#ffffff15;color:white;border-radius:10px;padding:20px}
+.formula b{display:block;font-size:22px;color:var(--lime);margin-top:6px}
+.bars{display:flex;align-items:end;gap:2%;margin:34px auto 31px;height:80px;max-width:450px}
+.bars div{position:relative;flex:1;height:var(--h);background:var(--lime);border-radius:4px 4px 0 0;animation:grow .5s calc(.08s * var(--n)) both}
+.bars b,.bars span{position:absolute;left:0;right:0;font-size:12px;bottom:calc(100% + 3px)}
+.bars span{bottom:-21px;color:#d0e3da}
+@keyframes grow{from{height:0;opacity:0}}
+.split{display:flex;justify-content:center;gap:10px;max-width:none}
+.split div{width:32%;font-size:13px;color:white;background:#ffffff15;padding:15px 5px;border-radius:10px}
+.split svg{margin:0 auto 5px}
+.split b{display:block;color:var(--lime);font-size:20px;margin-top:3px}
+.controls{margin-top:21px}
+@media(max-width:1150px){
+ .wrap{width:94%}
+ :root{--gap:16px}
+ .compare{display:none}
+ .trend,.distribution,.steps,.supplier{padding:20px}
+ nav{gap:21px}
+ .overview{grid-template-columns:minmax(0,1.75fr) minmax(310px,1fr)}
+ .ringrow{gap:18px}
+ .product{grid-template-columns:2.25fr 1fr .6fr .75fr 1fr .76fr 15px;padding-inline:20px}
+ .supplier .identity{gap:8px}
+ .supplier a .art{display:none}
+}
+@media(max-width:930px){
+ .top{height:auto;flex-wrap:wrap;padding-top:13px;gap:10px}
+ nav{order:3;width:100%;justify-content:center;gap:8%;height:45px}
+ .heading{margin:22px 0 18px}
+ .legend{gap:10px;font-size:11px}
+ .linehead,.details .trend .between{align-items:flex-start;flex-direction:column}
+ .trend strong{font-size:38px}
+ .trend h2{font-size:15px}
+ .overview{grid-template-columns:minmax(0,1fr) 295px}
+ .product{grid-template-columns:2.3fr .65fr .75fr 1.1fr .78fr 15px}
+ .product>*:nth-child(2){display:none}
+ .details,.suppliers{grid-template-columns:1fr}
+ .details .trend{min-height:310px}
+ .supplier a .art{display:grid}
+ .supplier .identity{gap:13px}
+}
+@media(max-width:760px){
+ .wrap{width:92%}
+ .overview{grid-template-columns:minmax(0,1fr)}
+ .heading,.filters,.picker,.banner{align-items:stretch;flex-direction:column;gap:16px}
+ .heading>.row{justify-content:space-between}
+ .actions>*{flex:1}
+ .btn{font-size:13px;padding:0 12px;height:40px}
+ .linehead,.details .trend .between{flex-direction:row;align-items:center}
+ .trend{min-height:300px;padding:18px}
+ .distribution{min-height:0}
+ .ringrow{justify-content:center;gap:11%}
+ #ring{width:37%;max-width:139px}
+ #key{max-width:210px}
+ .filters{padding:16px;gap:12px}
+ .filters .row{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .search{width:100%}
+ .product{grid-template-columns:minmax(0,1fr) auto 14px;grid-template-areas:"name status arrow" "name qty arrow";gap:3px 8px;padding:12px 15px}
+ .product.labels,.product .pred,.product .stock{display:none}
+ .product .identity{grid-area:name;gap:9px;font-size:13px}
+ .product .badge{grid-area:status;justify-self:end;font-size:11px;padding:3px 8px}
+ .product .qty{grid-area:qty;text-align:right;font-size:12px}
+ .product>.icon{grid-area:arrow}
+ footer{flex-wrap:wrap;gap:3px}
+ .picker .select{height:40px}
+ .picker select{width:100%}
+ .picker .between{gap:5px}
+ .picker,.banner{padding:16px}
+ .picker h2{font-size:16px}
+ .stats b{font-size:15px}
+ .stats div{font-size:11px}
+ #flow{padding:18px 14px}
+ #scene{padding:20px 12px}
+ .frame h3{font-size:21px}
+ #track button{font-size:11px}
+ #track span{width:34px;height:34px}
+ #track button+button:before{top:17px}
+ .split div{display:flex;align-items:center;gap:8px;padding:8px;width:100%}
+ .split{flex-direction:column}
+ .split svg{margin:0}
+ .split b{font-size:15px;margin:0 0 0 auto}
+ .methods,.frame .methods{font-size:12px}
+ .methods div,.frame .methods div{padding:8px}
+ .formula b{font-size:17px}
+}
+@media(max-width:540px){
+ .brand{font-size:21px;gap:6px}
+ .brand svg{width:28px;height:29px}
+ nav{gap:0;justify-content:space-between;height:42px}
+ nav a{font-size:12px;gap:4px}
+ nav i,#info i{display:none}
+ .tools{font-size:12px;gap:11px}
+ #full{padding-left:11px}
+ #week{font-size:12px;gap:4px;padding:4px 7px;margin:0}
+ h1{font-size:24px}
+ .linehead,.details .trend .between{flex-direction:column;align-items:flex-start}
+ .legend{margin-top:8px}
+ .trend .row{font-size:14px}
+ .trend .select{font-size:11px}
+ .trend select{padding-left:8px;padding-right:27px}
+ .trend .select i:last-child{right:7px}
+ .plot text{font-size:11px}
+ .plot{min-height:160px}
+ .product .art{width:35px;height:35px}
+ .picker .art{display:none}
+ .steps{padding:16px}
+ ol{padding-left:30px}
+ li:before{left:-31px}
+ li:not(:last-child):after{left:-19px}
+ .controls,.controls .row{gap:6px}
+ .controls .btn{padding:0 10px;gap:5px}
+ .search,.select{font-size:12px}
+ .result{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+@media print{
+ header,.actions,.banner button,.copy,.supplier a .art{display:none}
+ :root{background:white}
+ .suppliers{display:block}
+ .supplier,.banner{break-inside:avoid;margin-top:14px;padding:14px}
+ .supplier a,.supplier>.identity:first-child{padding:8px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="metal" x2="0" y2="1">
+    <stop stop-color="#57656e"/><stop offset=".27" stop-color="#eff5fa"/><stop offset=".53" stop-color="#a5b3ba"/><stop offset=".85" stop-color="#4c5860"/><stop offset="1" stop-color="#9fabb1"/>
+  </linearGradient>
+  <linearGradient id="tape" x2=".9" y2=".1">
+    <stop stop-color="#ab6427"/><stop offset=".33" stop-color="#fbc368"/><stop offset=".62" stop-color="#e69b43"/><stop offset="1" stop-color="#a65c22"/>
+  </linearGradient>
+  <linearGradient id="disk" x2=".86" y2=".8">
+    <stop stop-color="#50585e"/><stop offset="1" stop-color="#13191f"/>
+  </linearGradient>
+  <pattern id="teeth" width="5" height="10" patternUnits="userSpaceOnUse">
+    <path d="M0 0L5 10" stroke="#313940" stroke-width="2"/>
+  </pattern>
+  <symbol id="K115" viewBox="0 0 64 64">
+    <g transform="rotate(-34 32 32) scale(1 .89) translate(0 4)">
+      <circle cx="31" cy="35" r="28" fill="#141819"/>
+      <circle cx="32" cy="32" r="28" fill="url(#disk)"/>
+      <circle cx="32" cy="32" r="25" fill="none" stroke="#828687" stroke-width="2" stroke-dasharray=".65 2.4"/>
+      <circle cx="32" cy="32" r="19" fill="#ef4a26"/>
+      <path d="M13 32a19 19 0 0 0 38 0" fill="#f4ede0"/>
+      <path d="M13 30h38v6H13z" fill="#242f36"/>
+      <path d="M24 20h16M20 23h24" stroke="white" stroke-width="1.5"/>
+      <circle cx="32" cy="33" r="9" fill="url(#metal)" stroke="#161c20"/>
+      <circle cx="32" cy="33" r="5.2" fill="#f6f7f5" stroke="#27292b" stroke-width="2"/>
+    </g>
+  </symbol>
+  <symbol id="R050" viewBox="0 0 64 64">
+    <g transform="rotate(-22 32 32)">
+      <path d="M6 22v20a26 14 0 0 0 52 0V22" fill="url(#tape)"/>
+      <ellipse cx="32" cy="22" rx="26" ry="14" fill="#f9c877"/>
+      <ellipse cx="32" cy="22" rx="18" ry="10" fill="#825026" stroke="#fff2d9" stroke-width="3"/>
+      <path d="M17 25q15-9 30 0Q33 37 17 25" fill="#f6f7f5"/>
+      <path d="M40 35v20" stroke="#a96527" opacity=".7"/>
+    </g>
+  </symbol>
+  <g id="plug">
+    <path d="M3 3L11 0H52V-2H56V14H52V12H11L3 9Z" fill="url(#metal)" stroke="#636e7a"/>
+    <path d="M4 6H33M32 1l3 10m2-10 3 10m2-10 3 10" stroke="#414b55" stroke-width="2"/>
+    <path d="M12 1l5-4v3m6 0 5-4v4M12 11l5 4v-3m6 0 5 4v-4" fill="#768795"/>
+    <ellipse cx="56" cy="6" rx="3" ry="8" fill="#afbac3"/><ellipse cx="56" cy="6" rx="2" ry="5" fill="#354652"/>
+  </g>
+  <symbol id="D008" viewBox="0 0 64 64">
+    <g transform="rotate(-39 32 32)"><use href="#plug" x="2" y="16"/><use href="#plug" x="2" y="36"/></g>
+  </symbol>
+  <symbol id="S010" viewBox="0 0 64 64">
+    <g transform="rotate(-48 32 32)">
+      <rect x="0" y="23" width="46" height="18" rx="2" fill="url(#metal)"/>
+      <path d="M46 27L67 31V33L46 37Z" fill="#c1cacc" stroke="#9da9ad"/>
+      <path d="M6 23H38L32 41H6Z" fill="#1872ae"/><path d="M8 28h19m-19 4h16" stroke="white" stroke-width="2"/>
+      <path d="M29 41l6-18h5l-6 18" fill="#f5493d"/>
+    </g>
+  </symbol>
+  <symbol id="M006" viewBox="0 0 64 64">
+    <g transform="rotate(-46 32 32)">
+      <path d="M-3 32L4 26H67V38H4Z" fill="url(#metal)"/>
+      <path d="M4 26H43V38H4Z" fill="url(#teeth)"/>
+    </g>
+  </symbol>
+  <symbol id="V040" viewBox="0 0 64 64">
+    <g transform="rotate(-44 32 32)">
+      <path d="M0 32L14 27H50L59 20H63V44H59L50 37H14Z" fill="url(#metal)"/>
+      <path d="M8 32L15 25H45V39H15Z" fill="url(#teeth)"/>
+    </g>
+  </symbol>
+  <symbol id="B250" viewBox="0 0 64 64">
+    <g transform="rotate(36 32 32)">
+      <path d="M16 3H48V24H16Z" fill="url(#tape)"/>
+      <path d="M16 22H48V34Q35 34 36 44L38 56Q32 66 26 56L28 44Q29 34 16 34Z" fill="#aa4b24"/>
+      <path d="M15 20H49V32H15Z" fill="url(#metal)"/><circle cx="32" cy="55" r="2" fill="white"/>
+    </g>
+  </symbol>
+  <symbol id="E200" viewBox="0 0 64 64">
+    <g transform="rotate(24 32 32)">
+      <path d="M16 55V42L5 28Q4 20 11 23L18 30V11Q21 4 25 10L26 22V5Q30 -1 33 5L34 22V7Q38 1 41 8V24L43 13Q48 7 50 15L48 37L43 55Z" fill="#e5a431"/>
+      <path d="M16 55V42L5 28Q4 20 11 23L18 30Q31 37 49 26L47 40L43 55Z" fill="#35444d"/><rect x="15" y="50" width="29" height="10" fill="#657680"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#ozet" aria-label="StokPilot ana sayfa">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M1 23l17 9 17-9v5L18 37 1 28Z" fill="#123e32" transform="translate(0 -2)"/>
+        <path d="M1 15l17 9 17-9v5l-17 9L1 20Z" fill="#1a9266"/>
+        <path d="M1 10l17-9 17 9-17 9Z" fill="#163f33"/>
+        <path d="M18 1l17 9-8 4.3L10 5.3Z" fill="#a8e759"/>
+      </svg>StokPilot
+    </a>
+    <nav aria-label="Sayfalar">
+      <a href="#ozet"><i data-icon="grid"></i>Genel bakış</a>
+      <a href="#analiz"><i data-icon="chart"></i>Ürün analizi</a>
+      <a href="#siparis"><i data-icon="bag"></i>Sipariş taslağı<span id="count"></span></a>
+    </nav>
+    <div class="tools">
+      <button id="info" title="Proje hakkında"><span class="dot"></span>Örnek veri<i data-icon="info"></i></button>
+      <button id="full" title="Tam ekran" aria-label="Tam ekran"><i data-icon="full"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <div class="row"><h1 id="title">Haftalık stok planı</h1><span id="week"></span></div>
+    <div class="actions">
+      <button class="btn" id="play"><i data-icon="play"></i>Akışı oynat</button>
+      <a class="btn primary" id="download" download="ornek_siparis_taslagi.xlsx"><i data-icon="download"></i>Excel indir</a>
+    </div>
+  </div>
+  <section id="ozet" aria-label="Genel bakış">
+    <div class="overview">
+      <article class="panel trend">
+        <div class="between">
+          <h2>Haftalık satış tahmini</h2>
+          <label class="select"><select id="range" aria-label="Grafikteki geçmiş hafta sayısı">
+            <option value="12">Son 12 hafta</option><option value="8">Son 8 hafta</option><option value="4">Son 4 hafta</option>
+          </select><i data-icon="down"></i></label>
+        </div>
+        <div class="linehead">
+          <div id="metric" class="row"></div>
+          <div class="legend"><span>Gerçekleşen</span><span>Tahmin</span></div>
+        </div>
+        <div class="plot" id="overviewChart"></div>
+      </article>
+      <article class="panel distribution">
+        <div class="between"><h2>Stok durumu</h2><i data-icon="box"></i></div>
+        <div class="ringrow"><div id="ring"></div><div id="key"></div></div>
+        <a href="#siparis" id="summary"></a>
+      </article>
+    </div>
+    <article class="panel products">
+      <div class="between filters">
+        <h2>Ürünler <span id="matches"></span></h2>
+        <div class="row">
+          <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="Ürün veya kod ara" placeholder="Ürün ara…"></label>
+          <label class="select"><i data-icon="filter"></i><select id="filter" aria-label="Stok durumuna göre filtrele"><option value="">Tüm durumlar</option></select><i data-icon="down"></i></label>
+        </div>
+      </div>
+      <div id="table"></div>
+    </article>
+  </section>
+  <section id="analiz" hidden aria-label="Ürün analizi"></section>
+  <section id="siparis" hidden aria-label="Sipariş taslağı"></section>
+  <footer class="between"><span>Kerem Aydın · Sakarya Üniversitesi</span><span>Kurgusal hırdavat mağazası · Örnek veri</span></footer>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="between"><h2 id="aboutTitle">StokPilot hakkında</h2><button class="close" aria-label="Kapat"><i data-icon="close"></i></button></div>
+  <p>Kerem Aydın · Sakarya Üniversitesi<br>Programlamaya Giriş projesi</p>
+  <p>Bu sunumdaki ürünler, satışlar ve tedarikçiler kurgusaldır. Python, 12 haftalık Excel verisini okuyup her ürün için iki yöntemi geçmiş satışlarla sınar.</p>
+  <p>Grafikteki tahmin, ürün tahminlerinin toplamıdır. Ekranda sayılar yuvarlanır. Siparişi hesaplarken program tam değerleri kullanır. Kampanya ve mevsim etkileri hesaba katılmaz.</p>
+  <p>Her şey çevrimdışı çalışır. Taslak tedarikçiye gönderilmez.</p>
+</dialog>
+<dialog id="flow" aria-labelledby="flowTitle">
+  <div class="between"><h2 id="flowTitle">Excel’den siparişe</h2><button class="close" aria-label="Kapat"><i data-icon="close"></i></button></div>
+  <div id="track"></div>
+  <div id="scene" aria-live="polite"></div>
+  <div class="between controls">
+    <button id="pause" class="btn"></button>
+    <div class="row"><button class="btn" id="prev" aria-label="Önceki adım"><i data-icon="back"></i></button><button class="btn primary" id="next"></button></div>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+<noscript>Sunumdaki grafikleri ve siparişleri görmek için tarayıcıda JavaScript'i etkinleştirin.</noscript>
+<script>
+"use strict";
+const data = {"dosya": "stok.xlsx", "tarih": "20.12.2026", "urunler": [{"kod": "K115", "ad": "115 mm kesme taşı", "stok": 0, "alt_sinir": 15, "tedarikci": "Marmara Tedarik", "koli_adedi": 25, "tahmin": 21.272727272727273, "yontem": "doğrusal regresyon", "hata": 1.9342352092352089, "durum": "TÜKENDİ", "siparis": 50, "gecmis": [17, 16, 15, 14, 18, 22, 19, 19, 21, 16, 20, 22], "dogru": {"a": 15.692307692307692, "b": 0.46503496503496505}, "hatalar": {"hareketli ortalama": 2.5, "doğrusal regresyon": 1.9342352092352089}}, {"kod": "R050", "ad": "Rulo bant 50 mm", "stok": 14, "alt_sinir": 12, "tedarikci": "Ege Boya", "koli_adedi": 24, "tahmin": 10.0, "yontem": "hareketli ortalama", "hata": 0.875, "durum": "AZALIYOR", "siparis": 24, "gecmis": [9, 8, 8, 8, 11, 9, 10, 12, 10, 11, 9, 10], "dogru": {"a": 8.525641025641026, "b": 0.19230769230769232}, "hatalar": {"hareketli ortalama": 0.875, "doğrusal regresyon": 1.2318362193362193}}, {"kod": "D008", "ad": "8 mm dübel (100'lü)", "stok": 50, "alt_sinir": 30, "tedarikci": "Anadolu Hırdavat", "koli_adedi": 10, "tahmin": 35.0, "yontem": "hareketli ortalama", "hata": 8.0625, "durum": "AZALIYOR", "siparis": 20, "gecmis": [45, 39, 42, 41, 45, 33, 43, 31, 24, 36, 35, 45], "dogru": {"a": 42.0, "b": -0.6818181818181818}, "hatalar": {"hareketli ortalama": 8.0625, "doğrusal regresyon": 9.519354256854257}}, {"kod": "S010", "ad": "Silikon (beyaz)", "stok": 35, "alt_sinir": 20, "tedarikci": "Marmara Tedarik", "koli_adedi": 12, "tahmin": 22.166666666666664, "yontem": "doğrusal regresyon", "hata": 0.9926948051948052, "durum": "AZALIYOR", "siparis": 12, "gecmis": [5, 6, 8, 10, 10, 16, 12, 12, 17, 19, 19, 21], "dogru": {"a": 5.0897435897435885, "b": 1.4230769230769231}, "hatalar": {"hareketli ortalama": 4.375, "doğrusal regresyon": 0.9926948051948052}}, {"kod": "M006", "ad": "6 mm matkap ucu", "stok": 12, "alt_sinir": 10, "tedarikci": "Anadolu Hırdavat", "koli_adedi": 5, "tahmin": 9.5, "yontem": "hareketli ortalama", "hata": 0.75, "durum": "AZALIYOR", "siparis": 10, "gecmis": [9, 9, 9, 10, 9, 7, 9, 9, 9, 9, 9, 11], "dogru": {"a": 8.717948717948719, "b": 0.06643356643356643}, "hatalar": {"hareketli ortalama": 0.75, "doğrusal regresyon": 0.8319444444444439}}, {"kod": "V040", "ad": "4x40 vida (200'lü)", "stok": 80, "alt_sinir": 25, "tedarikci": "Anadolu Hırdavat", "koli_adedi": 10, "tahmin": 16.696969696969695, "yontem": "doğrusal regresyon", "hata": 0.6232503607503608, "durum": "YETERLİ", "siparis": 0, "gecmis": [26, 20, 25, 19, 21, 19, 20, 21, 20, 18, 18, 17], "dogru": {"a": 23.41025641025641, "b": -0.5594405594405595}, "hatalar": {"hareketli ortalama": 1.5625, "doğrusal regresyon": 0.6232503607503608}}, {"kod": "B250", "ad": "Boya fırçası 2,5\"", "stok": 60, "alt_sinir": 15, "tedarikci": "Ege Boya", "koli_adedi": 6, "tahmin": 9.25, "yontem": "hareketli ortalama", "hata": 1.25, "durum": "YETERLİ", "siparis": 0, "gecmis": [10, 8, 6, 7, 9, 6, 8, 8, 8, 9, 9, 11], "dogru": {"a": 7.384615384615385, "b": 0.15734265734265734}, "hatalar": {"hareketli ortalama": 1.25, "doğrusal regresyon": 1.5677849927849925}}, {"kod": "E200", "ad": "Eldiven (iş, L)", "stok": 120, "alt_sinir": 40, "tedarikci": "Marmara Tedarik", "koli_adedi": 20, "tahmin": 23.25, "yontem": "hareketli ortalama", "hata": 3.0, "durum": "YETERLİ", "siparis": 0, "gecmis": [25, 29, 31, 26, 26, 26, 29, 27, 25, 19, 26, 23], "dogru": {"a": 28.53846153846154, "b": -0.46153846153846156}, "hatalar": {"hareketli ortalama": 3.0, "doğrusal regresyon": 3.263437950937951}}], "gruplar": {"Marmara Tedarik": [{"ad": "115 mm kesme taşı", "siparis": 50, "koli": 25}, {"ad": "Silikon (beyaz)", "siparis": 12, "koli": 12}], "Ege Boya": [{"ad": "Rulo bant 50 mm", "siparis": 24, "koli": 24}], "Anadolu Hırdavat": [{"ad": "8 mm dübel (100'lü)", "siparis": 20, "koli": 10}, {"ad": "6 mm matkap ucu", "siparis": 10, "koli": 5}]}, "excel": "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", "haftalik": [146, 135, 144, 135, 149, 138, 150, 139, 134, 137, 145, 160], "toplam_tahmin": 147.13636363636363, "toplam_siparis": 116};
+const $ = id => document.getElementById(id);
+const rows = data.urunler, suppliers = Object.entries(data.gruplar);
+const weeks = data.haftalik.length, nextWeek = weeks + 1;
+const orderRows = rows.filter(s => s.siparis > 0);
+const fmt = (v, n = 1) => v.toLocaleString("tr-TR", {
+  minimumFractionDigits: n, maximumFractionDigits: n
+});
+const cap = s => s[0].toLocaleUpperCase("tr") + s.slice(1).toLocaleLowerCase("tr");
+const paths = {
+  grid:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  chart:"M4 20v-6m5 6V9m5 11V5m5 15V2",
+  bag:"M4 8h16l1 13H3z M8 10V7a4 4 0 018 0v3",
+  full:"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+  exit:"M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6",
+  info:"M22 12a10 10 0 11-20 0 10 10 0 0120 0M12 11v5m0-9v.3",
+  play:"M6 4a1 1 0 011.5-.8l13 8a1 1 0 010 1.6l-13 8A1 1 0 016 20Z",
+  pause:"M8 5v14M16 5v14",
+  download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  box:"M3 7l9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10M7.5 4.5l9 5",
+  down:"M6 9l6 6 6-6", right:"M9 6l6 6-6 6", back:"M15 6l-6 6 6 6",
+  arrow:"M4 12h16m-6-6 6 6-6 6", falling:"M6 6l12 12M7 18h11V7",
+  search:"M17 10a7 7 0 11-14 0 7 7 0 0114 0m-2 5 6 6",
+  filter:"M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 11-4 0 2 2 0 014 0m6 10a2 2 0 11-4 0 2 2 0 014 0",
+  calendar:"M4 5h16v16H4zM8 3v4m8-4v4M4 10h16",
+  close:"M6 6l12 12M6 18 18 6", check:"M4 12l5 5L20 6",
+  truck:"M2 17V5h13v12H8m7-9h4l3 5v4h-2m-12 0a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0m12 0a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0",
+  copy:"M8 8h12v13H8zM15 5V3H4v13h1",
+  file:"M5 2h10l5 5v15H5zM14 2v6h6M9 12l6 6m0-6-6 6",
+  compare:"M3 17h18M6 13V7m6 6V3m6 10v-3M3 21h18",
+  print:"M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zm11-3h1",
+};
+function icon(name) {
+  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+}
+document.querySelectorAll("[data-icon]").forEach(el => el.innerHTML = icon(el.dataset.icon));
+const art = s => `<span class="art"><svg aria-hidden="true" viewBox="0 0 64 64"><use href="#${s.kod}"/></svg></span>`;
+const states = { "TÜKENDİ":"red", "KRİTİK":"orange", "AZALIYOR":"gold", "YETERLİ":"green" };
+const badge = s => `<span class="badge ${states[s.durum]}"><b></b>${cap(s.durum)}</span>`;
+const total = list => list.reduce((t, s) => t + s.siparis, 0);
+const groupText = `${orderRows.length} ürün · ${suppliers.length} tedarikçi`;
+$("week").innerHTML = icon("calendar") + nextWeek + ". hafta";
+$("count").textContent = orderRows.length;
+$("download").href = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + data.excel;
+const change = (data.toplam_tahmin / data.haftalik.at(-1) - 1) * 100;
+$("metric").innerHTML = `<strong>${fmt(data.toplam_tahmin)}</strong> adet
+  <span class="change">${icon("falling")}%${fmt(Math.abs(change))}</span><span class="compare">geçen haftaya göre</span>`;
+$("summary").innerHTML = `<span class="boxicon">${icon("bag")}</span><div><strong>${data.toplam_siparis} adet sipariş</strong><small>${groupText}</small></div>${icon("arrow")}`;
+
+// Eğriler yalnızca verilen haftalık noktaları birleştirir.
+function curve(points) {
+  let path = "M" + points[0].join(" ");
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i-1], [a, b] = points[i], d = (a-x) * .38;
+    path += ` C${x+d} ${y} ${a-d} ${b} ${a} ${b}`;
+  }
+  return path;
+}
+function spark(list) {
+  const lo = Math.min(...list), span = Math.max(...list) - lo || 1;
+  const points = list.map((v, i) => [1 + i * 8, 23 - (v-lo) / span * 20]);
+  return `<svg class="spark" viewBox="0 0 90 26" aria-hidden="true"><path d="${curve(points)}" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>`;
+}
+function chart(el, history, forecast) {
+  const w = el.clientWidth, h = el.clientHeight;
+  if (!w || !h) return;
+  const vals = [...history, forecast], n = history.length;
+  const key = [w, h, ...vals].join(",");
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const step = [1,2,3,4,5,8,10,15,20,25,50].find(s => Math.ceil(hi/s)-Math.floor(lo/s) <= 4);
+  const base = Math.max(0, Math.ceil(hi/step) - 4) * step;
+  const start = w < 480 ? 28 : 35, end = w - 25, bottom = h - 31, top = 23;
+  const dx = (end - start) / n;
+  const Y = v => bottom - (v-base)/(4*step) * (bottom-top);
+  const pts = vals.map((v,i) => [start + i*dx, Y(v)]);
+  const [x,y] = pts.at(-1), [lx,ly] = pts.at(-2);
+  const line = curve(pts.slice(0,n)), id = el.id;
+  const axis = Array.from({length:5}, (_,i) => {
+    const v = base + step*i;
+    return `<text x="0" y="${Y(v)+4}">${v}</text><path d="M${start} ${Y(v)}H${end+10}" class="guide"/>`;
+  }).join("");
+  const stride = Math.ceil(39/dx);
+  const label = i => `${weeks-n+i+1}. hafta · ${i===n ? "Tahmin" : "Satış"} · ${fmt(vals[i],i===n?1:0)} adet`;
+  el.innerHTML = `<svg width="${w}" height="${h}" role="group" aria-label="Haftalık satış adetleri">
+    <defs><linearGradient id="fade${id}" x2="0" y2="1">
+      <stop stop-color="#b3fa72" stop-opacity=".35"/><stop offset="1" stop-color="#93ee70" stop-opacity=".01"/>
+    </linearGradient></defs>
+    ${axis}
+    <path d="M${lx} ${top}V${bottom}" class="guide"/>
+    <path d="${line}" fill="none" stroke="#a7cf90" opacity=".35" stroke-width="2"/>
+    <g class="reveal">
+      <path fill="url(#fade${id})" d="${line} L${lx} ${bottom}H${start}Z"/>
+      <path d="${line}" fill="none" stroke="var(--lime)" stroke-width="3"/>
+      <path d="M${lx} ${ly}L${x} ${y}" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5"/>
+      <circle cx="${x}" cy="${y}" r="11" fill="#ffffff33" class="pulse"/>
+      ${pts.map(([a,b],i) => `<circle cx="${a}" cy="${b}" r="${i===n?5:3.7}" fill="${i===n?'white':'var(--lime)'}" stroke="#12392f" stroke-width="1.6"/>`).join("")}
+    </g>
+    ${pts.map(([a,b],i) => `${(n-i)%stride===0 || i===0 && n%stride*dx>35 ? `<text x="${a}" y="${h-5}" text-anchor="middle" class="${i===n?'future':''}">${weeks-n+i+1}. hf</text>` : ""}
+      <rect tabindex="0" role="img" aria-label="${label(i)}" data-i="${i}" x="${a-dx/2}" width="${dx}" height="${h}" fill="transparent"/>`).join("")}
+    </svg><div class="tooltip" hidden></div>`;
+  const tip = el.lastElementChild;
+  el.querySelectorAll("rect").forEach(rect => {
+    const i = +rect.dataset.i;
+    rect.onpointerenter = rect.onfocus = rect.onclick = () => {
+      tip.textContent = label(i);
+      tip.hidden = false;
+      tip.style.left = Math.max(0,Math.min(w-tip.offsetWidth,pts[i][0]-tip.offsetWidth/2))+"px";
+      tip.style.top = (pts[i][1] < 38 ? pts[i][1]+15 : pts[i][1]-39)+"px";
+    };
+    rect.onpointerleave = rect.onblur = () => tip.hidden = true;
+  });
+}
+
+function stockChart() {
+  let offset = 0, arcs = "";
+  for (const [state,color] of Object.entries(states)) {
+    const size = rows.filter(s => s.durum===state).length;
+    if (!size) continue;
+    const share = size / rows.length * 100;
+    arcs += `<circle class="${color}" cx="60" cy="60" r="50" pathLength="100" stroke="var(--tone)"
+      stroke-dasharray="${share-1.2} 100" stroke-dashoffset="${-offset-.6}"/>`;
+    offset += share;
+    $("key").innerHTML += `<button data-state="${state}" class="${color}"><b></b>${cap(state)}<strong>${size}</strong></button>`;
+    $("filter").add(new Option(cap(state), state));
+  }
+  $("ring").innerHTML = `<svg viewBox="0 0 120 120" fill="none" stroke-width="16" aria-hidden="true">${arcs}</svg><div><strong>${rows.length}</strong>Ürün</div>`;
+}
+function table() {
+  const query = $("search").value.trim().toLocaleLowerCase("tr");
+  const list = rows.filter(s => (!$("filter").value || s.durum === $("filter").value)
+    && (s.ad+" "+s.kod).toLocaleLowerCase("tr").includes(query));
+  $("matches").textContent = list.length;
+  $("table").innerHTML = `<div class="product labels"><span>Ürün adı</span><span>Satış trendi</span><span>Stok</span><span>Tahmin</span><span>Durum</span><span>Sipariş</span></div>`
+    + list.map(s => `<a class="product" href="#analiz/${s.kod}">
+      <span class="identity">${art(s)}<span>${s.ad}<small>${s.kod}</small></span></span>
+      ${spark(s.gecmis)}
+      <span class="stock">${s.stok}</span><span class="pred">${fmt(s.tahmin)}</span>
+      ${badge(s)}
+      <strong class="qty">${s.siparis ? s.siparis+' adet' : '—'}</strong>${icon("right")}</a>`).join("");
+  if (!list.length) $("table").innerHTML += '<div class="empty">Ürün bulunamadı. <button id="reset">Filtreleri temizle</button></div>';
+}
+$("filter").onchange = $("search").oninput = table;
+$("table").onclick = e => {
+  if (e.target.id==="reset") {
+    $("filter").value = $("search").value = "";
+    table();
+  }
+};
+$("key").onclick = e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  $("filter").value = btn.dataset.state;
+  $("search").value = "";
+  table();
+  $("table").parentElement.scrollIntoView({block:"nearest"});
+};
+let selected = rows[0];
+function comparison(s) {
+  return `<div class="methods">${Object.entries(s.hatalar).map(([ad,hata]) =>
+    `<div class="${s.yontem===ad?"winner":""}">${cap(ad)} <strong>${fmt(hata,2)} adet ${s.yontem===ad?icon("check"):""}</strong></div>`
+  ).join("")}</div>`;
+}
+function prediction(s) {
+  const {a,b} = s.dogru;
+  return s.yontem==="hareketli ortalama"
+    ? `Son 4 haftanın ortalaması<br><b>(${s.gecmis.slice(-4).join(" + ")}) ÷ 4 = ${fmt(s.tahmin,2)}</b>`
+    : `Haftalar sıfırdan sayılır. ${nextWeek}. hafta için x = ${weeks}.<br><b>${fmt(a,3)} ${b<0?"−":"+"} ${fmt(Math.abs(b),3)} × ${weeks} ≈ ${fmt(s.tahmin,2)}</b>`;
+}
+// Ara fark yalnızca açıklama içindir. Sipariş kararı ve adedi Python'dan gelir.
+function shortage(s) {
+  return `${fmt(s.tahmin,2)} + ${s.alt_sinir} − ${s.stok} = ${fmt(s.tahmin+s.alt_sinir-s.stok,2)}`;
+}
+function boxes(s) {
+  return s.siparis ? `${s.siparis/s.koli_adedi} koli × ${s.koli_adedi} adet = ${s.siparis} adet` : "Sipariş gerekmiyor";
+}
+function analysis(s) {
+  $("analiz").innerHTML = `<article class="panel picker">
+    <div class="between">
+      <div class="identity">${art(s)}<div><h2>${s.ad}</h2><small>${s.kod} · ${s.tedarikci}</small></div></div>
+      ${badge(s)}
+    </div>
+    <label class="select"><i>${icon("box")}</i><select id="choose" aria-label="Ürün seç">
+      ${rows.map(r=>`<option value="${r.kod}" ${r===s?"selected":""}>${r.ad}</option>`).join("")}
+    </select><i>${icon("down")}</i></label>
+  </article>
+  <div class="details">
+    <div>
+      <article class="panel trend">
+        <div class="between"><h2>${nextWeek}. hafta tahmini</h2><div class="legend"><span>Gerçekleşen</span><span>Tahmin</span></div></div>
+        <div class="row"><strong>${fmt(s.tahmin)}</strong> adet</div>
+        <div class="plot" id="detailChart"></div>
+      </article>
+      <div class="panel stats">${[["Mevcut stok",s.stok],["Alt sınır",s.alt_sinir],["Koli içi",s.koli_adedi],["Sipariş",s.siparis]].map(([key,val])=>`<div>${key}<b>${val} adet</b></div>`).join("")}</div>
+    </div>
+    <article class="panel steps">
+      <h2>Sipariş nasıl hesaplandı?</h2>
+      <ol>
+        <li><h3>Yöntemleri karşılaştır</h3><p>Son 4 haftadaki ortalama mutlak hata ne kadar düşükse yöntem o kadar iyi.</p>${comparison(s)}</li>
+        <li><h3>${cap(s.yontem)} ile tahmin et</h3><p>${prediction(s)} adet</p></li>
+        <li><h3>Stok açığını kontrol et</h3><p>Tahmin + alt sınır − mevcut stok<br><b>${shortage(s)} adet</b></p></li>
+        <li><h3>${s.siparis?"Tam koliye yuvarla":"Stok yeterli"}</h3><p>${s.siparis?"Eksikleri karşılayan en küçük tam koli sayısı alınır.":"Beklenen satıştan sonra stok alt sınırın altına düşmüyor."}</p>
+        <a href="#siparis" class="result">${boxes(s)} ${icon("arrow")}</a></li>
+      </ol>
+    </article>
+  </div>`;
+  $("choose").onchange = e => navigate("#analiz/"+e.target.value);
+}
+function orders() {
+  $("siparis").innerHTML = `<div class="panel banner">
+    <div><h2>${data.toplam_siparis} adet · ${groupText}</h2><p>${nextWeek}. hafta için önerilen miktarlar. Henüz gönderilmedi.</p></div>
+    <button id="print" class="btn">${icon("print")}Yazdır</button>
+  </div>
+  <div class="suppliers">${suppliers.map(([name,list],i)=>`<article class="panel supplier">
+    <div class="identity"><span class="boxicon">${icon("truck")}</span><div><h2>${name}</h2><small>${list.length} ürün · ${total(list)} adet</small></div></div>
+    ${list.map(p=>{
+      const s = rows.find(r=>r.ad===p.ad);
+      return `<a href="#analiz/${s.kod}" class="identity">${art(s)}<div>${s.ad}<small>${p.siparis/p.koli} koli × ${p.koli} adet</small></div><b>${p.siparis} adet</b></a>`;
+    }).join("")}
+    <button class="btn copy" data-index="${i}">${icon("copy")}Taslağı kopyala</button>
+  </article>`).join("")}</div>`;
+  $("print").onclick = () => window.print();
+  document.querySelectorAll(".copy").forEach(btn => btn.onclick = async () => {
+    const [name,list] = suppliers[btn.dataset.index];
+    const msg = `${name} · ${nextWeek}. hafta sipariş taslağı (örnek veri)\n` +
+      list.map(p => `${p.ad} — ${p.siparis} adet (${p.siparis/p.koli} koli)`).join("\n") + `\nToplam ${total(list)} adet`;
+    try {
+      await navigator.clipboard.writeText(msg);
+      notify("Sipariş taslağı kopyalandı");
+    } catch {
+      window.prompt("Taslağı seçip kopyalayın", msg);
+    }
+  });
+}
+let toastTimer;
+function notify(msg) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = msg;
+  toastTimer = setTimeout(()=> $("toast").textContent="",2500);
+}
+function redraw() {
+  if (!$("ozet").hidden) chart($("overviewChart"),data.haftalik.slice(-Number($("range").value)),data.toplam_tahmin);
+  if (!$("analiz").hidden) chart($("detailChart"),selected.gecmis, selected.tahmin);
+}
+let overviewY = 0, page;
+function route() {
+  const [dest,code] = location.hash.slice(1).split("/");
+  const titles = {ozet:"Haftalık stok planı", analiz:"Ürün analizi", siparis:"Sipariş taslağı"};
+  if (page==="ozet") overviewY = window.scrollY;
+  page = Object.hasOwn(titles,dest) ? dest : "ozet";
+  $("title").textContent = titles[page];
+  document.title = titles[page]+" · StokPilot";
+  for (const key of Object.keys(titles)) $(key).hidden = key!==page;
+  document.querySelectorAll("nav a").forEach(a=>{
+    a.hash==="#"+page ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current");
+  });
+  if (page==="analiz") {
+    selected = rows.find(s=>s.kod===code) || selected;
+    analysis(selected);
+  }
+  if (page==="siparis") orders();
+  redraw();
+  window.scrollTo(0,page==="ozet"?overviewY:0);
+}
+function navigate(hash) {
+  if (hash!==location.hash) history.pushState(null,"",hash);
+  route();
+}
+history.scrollRestoration = "manual";
+document.addEventListener("click",e=>{
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  if (a.closest("header") && a.hash==="#ozet") {
+    overviewY=0;
+    window.scrollTo(0,0);
+  }
+  navigate(a.hash);
+});
+window.addEventListener("hashchange", route);
+$("range").onchange = redraw;
+new ResizeObserver(redraw).observe(document.querySelector("main"));
+$("info").onclick = () => $("about").showModal();
+if (!document.fullscreenEnabled) $("full").hidden=true;
+$("full").onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { notify("Tarayıcı tam ekrana izin vermedi."); }
+};
+document.onfullscreenchange = () => {
+  const full = !!document.fullscreenElement;
+  $("full").innerHTML = icon(full?"exit":"full");
+  $("full").title = full?"Tam ekrandan çık":"Tam ekran";
+  $("full").setAttribute("aria-label",$("full").title);
+};
+document.querySelectorAll(".close").forEach(btn=>btn.onclick=()=>btn.closest("dialog").close());
+
+// Sunum oynatıcı, Python'un sonuçlarını sırayla gösterir.
+const stages = [["file","Excel"],["compare","Geri test"],["chart","Tahmin"],["box","Koli"],["truck","Taslak"]];
+let step = 0, playing = false, timer, demo, started, remaining;
+const duration = 6000;
+function playback() {
+  clearTimeout(timer);
+  $("flow").classList.toggle("playing", playing);
+  $("pause").innerHTML = playing?icon("pause")+"Duraklat":icon("play")+(step===4?"Baştan oynat":"Oynat");
+  if (playing) {
+    started = performance.now();
+    timer = setTimeout(()=>{step++; renderFlow();},remaining);
+  }
+}
+function renderFlow() {
+  remaining = duration;
+  const s = demo;
+  const scenes = [
+    ["Excel’den haftalık satışlar okunur",`${rows.length} ürün × ${weeks} hafta = ${rows.length*weeks} satış kaydı. Örnek ürünümüz ${s.ad}.`,
+     `<div class="bars">${s.gecmis.map((v,i)=>`<div style="--n:${i};--h:${v/Math.max(...s.gecmis)*100}%"><b>${v}</b><span>${i+1}</span></div>`).join("")}</div><small>Hafta numarası · Satış adedi</small>`],
+    ["Hangi yöntem daha az yanıldı?", "Son 4 hafta, her seferinde yalnızca önceki haftalar kullanılarak tahmin edildi. Ortalama mutlak hatası düşük olan yöntem seçildi.",comparison(s)],
+    [`${nextWeek}. hafta için ${fmt(s.tahmin)} adet`,cap(s.yontem)+" ile beklenen satış hesaplandı.",`<div class="formula">${prediction(s)}</div>`],
+    [boxes(s),s.siparis?"Satıştan sonra alt sınırı korumak için açık, tam koliye yuvarlandı.":"Mevcut stok beklenen satışa ve alt sınıra yetiyor.",
+     `<div class="formula">Tahmin + alt sınır − stok<b>${shortage(s)} adet</b></div>
+       <div class="parcels">${Array.from({length:s.siparis/s.koli_adedi},(_,i)=>
+         `<span style="--n:${i}">${icon("box")}${s.koli_adedi} adet</span>`).join("")}</div>`],
+    [`${data.toplam_siparis} adetlik sipariş taslağı`,`Tüm ürünler için aynı adımlar uygulandı. Sipariş gereken ${orderRows.length} ürün tedarikçiye göre gruplandı.`,
+     `<div class="split">${suppliers.map(([t,l])=>`<div>${icon("truck")}${t}<b>${total(l)} adet</b></div>`).join("")}</div>`]
+  ];
+  $("track").innerHTML = stages.map(([ic,label],i)=>`<button data-step="${i}" class="${i===step?"current":i<step?"done":""}"><span>${icon(i<step?"check":ic)}</span>${label}</button>`).join("");
+  const [title,body,visual] = scenes[step];
+  $("scene").innerHTML = `<div class="frame"><div class="subject">${step<4 ? art(s)+s.ad : icon("bag")+"Tüm ürünler"}</div><h3>${title}</h3><p>${body}</p>${visual}</div>`;
+  $("prev").disabled = step===0;
+  if (step===4) playing=false;
+  $("next").innerHTML = (step===4?"Taslağı gör":"İleri")+icon("arrow");
+  playback();
+}
+$("play").onclick = () => {
+  demo = page==="analiz" ? selected : rows[0];
+  step=0;
+  playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("flow").showModal();
+  renderFlow();
+};
+$("flow").onclose = () => clearTimeout(timer);
+$("pause").onclick = () => {
+  if (step===4) { step=0; playing=true; renderFlow(); return; }
+  if (playing) remaining = Math.max(0, remaining - (performance.now()-started));
+  playing=!playing;
+  playback();
+};
+$("next").onclick = () => {
+  if (step===4) { $("flow").close(); navigate("#siparis"); }
+  else { step++; renderFlow(); }
+};
+$("prev").onclick = () => { if (step) { step--; renderFlow(); } };
+$("track").onclick = e => {
+  const btn = e.target.closest("button");
+  if (btn) { step=Number(btn.dataset.step); renderFlow(); }
+};
+$("flow").onkeydown = e => {
+  if (e.key==="ArrowRight") $("next").click();
+  if (e.key==="ArrowLeft") $("prev").click();
+};
+stockChart();
+table();
+route();
+
+</script>
+</body>
+</html>
